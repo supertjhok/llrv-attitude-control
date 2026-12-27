@@ -1,0 +1,16 @@
+runs/
+*.raw
+*.log
+*.net
+*.op.raw
+*.bak
+*.plt~
+*.fft
+*.log.raw
+*.db
+*.db-journal
+!single.csv
+!paired.csv
+!quietest.csv
+!candidates.csv
+!threshold.csv

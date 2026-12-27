@@ -1,0 +1,24 @@
+* 2005 MIT 16.895J control loop. Added around the Bell pitch plant.
+* pilotMode=0 for direct rate demand, 1 for the pilot with velocity feedback.
+* Buffered history operators implement the two transport delays.
+* The dead-zone/offset pair passes the input unchanged outside +/-0.2.
+.subckt controls target attitude rate drive params: pilotMode=1
+Bpilot pre 0 V=2*(V(target)-V(attitude)-2*V(rate))
+Bdelay post 0 V=delay(V(pre),0.1) tripdv=0.1 tripdt=0.2u
+Bstick stick 0 V=if({pilotMode},if(abs(V(post))>0.2,V(post),0),V(target)) tripdv=0.1 tripdt=0.2u
+Eerr err 0 stick rate 1
+Rfilter err filt 40k
+Cfilter filt 0 1u IC=0
+Bjet jet 0 V=if(V(filt)>0.2,1,if(V(filt)<-0.2,-1,0)) tripdv=0.2 tripdt=0.2u
+Bvalve switched 0 V=delay(V(jet),0.04) tripdv=0.2 tripdt=0.2u
+Rrocket switched thrust 50k
+Crocket thrust 0 1u IC=0
+Epatch drive 0 thrust 0 10
+.ends controls
+
+* Feedback interface for the editable schematic, with normalized test points.
+.subckt interface target theta2 q50 drive attitude rate params: pilotMode=1
+Erate rate 0 q50 0 0.2
+Eatt attitude 0 theta2 0 {pi/9}
+Xloop target attitude rate drive controls pilotMode={pilotMode}
+.ends interface

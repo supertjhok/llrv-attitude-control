@@ -1,0 +1,15 @@
+MIT pilot around Bell pitch axis - 1 unit = 0.1 rad
+.include reac.lib
+.include mit.lib
+.param P13=0.25 P4=0.573 mode=1
+Vstep target 0 PWL(0 0 1 0 1.0000001 1)
+Xcontrol target attitude rate trk116 controls pilotMode={mode}
+Xq trk116 0 a10 a5 body authority=200 inertiaPot={P13}
+Xtheta a5 0 a15 trk106 pitch anglePot={P4}
+* Scale true volts back to normalized coordinates independent of pot choices.
+Erate rate 0 a5 0 0.2
+Eatt attitude 0 trk106 0 {pi/9}
+.save V(target) V(attitude) V(rate) V(trk116) V(a10) V(a5) V(a15) V(trk106)
+.options plotwinsize=0 numdgt=15 reltol=1e-6 method=trap
+.tran 0 100 0 500u uic
+.end

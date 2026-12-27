@@ -1,12 +1,30 @@
 # Lunar Landing Research Vehicle attitude control
 
-A local Python port of the two single-axis MATLAB/Simulink models from MIT 16.895J, *Engineering Apollo*. [Open the interactive replay](demo.html) in a browser. Select a trace, then click the graph or use the time slider to inspect a sample.
+A Python port of the two single-axis MATLAB/Simulink models from MIT 16.895J, *Engineering Apollo*. [Open the interactive replay](demo.html) in a browser. Select a trace, then click the graph or use the time slider to inspect a sample.
 
 ![First ten seconds of simulated normalized attitude](attitude.svg)
+
+## Can two capacitors keep the rockets on time?
+
+[Try the experiment in your browser](https://soumyajitmandal.com/llrv.html#analog) or [open the Python replay](https://soumyajitmandal.com/assets/llrv-demo.html).
+
+The [LTspice reconstruction](analog/README.md) follows Bell’s 1962 analog computer drawings. A separate experiment puts the MIT pilot around a modern pitch circuit. A small phase lag in the feedback loop builds up over 230 thruster firings. At 200×, two lead capacitors reduce the simulated RMS timing error from 3.60 ms to 22.2 µs in vehicle time.
+
+- [Circuit performance, component choices and noise](analog/PERFORMANCE.md)
+- [Nonlinear feedback and sensitivity analysis](analog/loop/README.md)
+- [Compensation and time scaling](analog/loop/OPTIMIZATION.md)
+- [Time-step convergence](analog/loop/MESH.md)
+- [TI macromodel results and instructions](analog/loop/ti/README.md)
+
+The Python replay runs independently. The circuit experiments have additional dependencies described in their own guides. The TI libraries are separate downloads from Texas Instruments.
 
 ## Source and scope
 
 Kevin R. Duda, Jessica L. Edmonds, Soumyajit Mandal and Jeremie M. Pouly wrote *Human Interfaces and Pilot-Vehicle Interactions of the Lunar-Landing Research Vehicle*, May 16, 2005. See §3.5, pages 40–43, Figures 20–23. Figure 22 shows 100 s of the pilot model. Its saved stop time is 200 s. The rate-only model runs for 10 s. The models use representative gains, normalized variables and one rotational degree of freedom. They omit translation, aerodynamics and touchdown. The reference is the course model, not a flight-qualified simulation.
+
+## License
+
+The 2026 Python port, replay, supporting code and accompanying documentation are available under the [MIT License](LICENSE). The original 2005 course report and Simulink models remain with their authors and are excluded from this distribution.
 
 ## Run locally
 

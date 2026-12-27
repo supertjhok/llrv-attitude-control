@@ -1,0 +1,50 @@
+* Bell Aerosystems 7161-950001, IV-39. Functional analog computer cells.
+* Real time. A signal of 100 V represents full scale. No rail clipping.
+* Amplifier gain, R and C are reconstruction choices, not measured REAC values.
+* Buffered coefficient potentiometer followed by an inverting amplifier.
+.subckt negate in out params: k=1
+Epot tap 0 in 0 {k}
+Rin tap n 1Meg
+Rf out n 1Meg
+Eamp out 0 0 n 1e8
+.ends negate
+
+* The same inverting amplifier, exposed for the editable pitch.asc.
+.subckt REACamp in out
+Eamp out 0 0 in 1e8
+.ends REACamp
+
+* Inverting integrator. 1 Mohm * 1 uF = 1 s, input weight g.
+.subckt integrate in out params: pot=1 g=1
+Epot tap 0 in 0 {pot}
+Rin tap n {1Meg/g}
+Cf n out 1u IC=0
+Eamp out 0 0 n 1e8
+.ends integrate
+
+* Moment amplifier (A8/A10/A12) and inertia integrator (A4/A5/A6).
+* Trunk input: 10*torque/fullscale (P10 tap = Mc/1000).
+* Output: +50*body rate [rad/s].
+* Auxiliary torque enters in ft-lb / 100. Set zero at nominal mass symmetry.
+* A18/A19/A20 rate inversion, damping coefficient D in lb-ft/(rad/s).
+.subckt body drive aux moment rate params: authority=500 inertiaPot=.25 damp=0
+Ecmd tap 0 drive 0 {authority/10000}
+Rcmd tap n 100k
+Raux aux n 1Meg
+Xflip rate minus negate
+Ed damped 0 minus 0 {damp/20000}
+Rd damped n 250k
+Rf moment n 1Meg
+Eamp moment 0 0 n 1e8
+Xrate moment rate integrate g=10 pot={inertiaPot}
+.ends body
+
+* A15 and A1 on Computer 2. Roll zero: resolver B cos(phi)=50q, -A sin(phi)=0.
+* A1 output (+theta/2) is in half-degrees, e.g. 5 V means 10 degrees.
+.subckt pitch qcos nrsin minusThetaDot theta params: anglePot=.573
+Rcos qcos n 1Meg
+Rsin nrsin n 1Meg
+Rf minusThetaDot n 1Meg
+Eamp minusThetaDot 0 0 n 1e8
+Xang minusThetaDot theta integrate pot={anglePot}
+.ends pitch

@@ -1,0 +1,49 @@
+Bell REAC - IV-39 both sheets, nominal equal inertia, no augmentation
+.include reac.lib
+* Independent 10 V pulse pairs. Opposed lobes return each body rate to zero.
+* New bench exercise, not an archived test flight. Smooth 1 ms edges.
+.param P13=.25 P4=.573 Pm={10/93} P23=.5
+Vroll  trk114 0 PWL(0 0 1 0 1.001 10 1.5 10 1.501 -10 2 -10 2.001 0)
+Vpitch trk116 0 PWL(0 0 1.2 0 1.201 10 2 10 2.001 -10 2.8 -10 2.801 0)
+Vyaw   trk118 0 PWL(0 0 1.4 0 1.401 -10 2 -10 2.001 10 2.6 10 2.601 0)
+* 500 lb lift balances 3000 lb weight less 2500 lb jet at level attitude.
+Vlift lift10 0 50
+* Computer 2. Nominal P5/P6/P9/P10 of computer 3 are zero.
+Xp trk114 0 a8  p50 body authority=500 inertiaPot={P13}
+Xq trk116 0 a10 q50 body authority=500 inertiaPot={P13}
+Xr trk118 0 a12 r50 body authority=500 inertiaPot={P13}
+* Resolver inputs are half degrees. Body rates and Euler derivatives use 50 V/(rad/s).
+.func ang(x) {x*pi/90}
+Brc rc 0 V=V(r50)*cos(ang(V(phi2)))
+Brs nrs 0 V=-V(r50)*sin(ang(V(phi2)))
+Bqc qc 0 V=V(q50)*cos(ang(V(phi2)))
+Bqs qs 0 V=V(q50)*sin(ang(V(phi2)))
+Xtheta qc nrs a15 theta2 pitch anglePot={P4}
+* A13/R4 resolver feedback solved algebraically, valid away from cos(theta)=0.
+Byaw a13 0 V=-(V(rc)+V(qs))/cos(ang(V(theta2)))
+Xpsi a13 psi2 integrate pot={P4}
+* P6 small-angle approximation for the sin(theta) term in roll kinematics.
+Broll a16 0 V=-V(p50)+V(a13)*V(theta2)*0.035
+Xphi a16 phi2 integrate pot={P4}
+* Computer 3. Direction cosines at 100 V scale; ideal resolver/servo multipliers.
+Bct ct 0 V=100*cos(ang(V(phi2)))*cos(ang(V(theta2)))
+Bst st 0 V=100*cos(ang(V(phi2)))*sin(ang(V(theta2)))
+Bsp sp 0 V=100*sin(ang(V(phi2)))
+Bnx nx 0 V=V(st)*cos(ang(V(psi2)))+V(sp)*sin(ang(V(psi2)))
+Bny ny 0 V=V(st)*sin(ang(V(psi2)))-V(sp)*cos(ang(V(psi2)))
+* Scaled net forces (/10), then minus velocity then position.
+Bfx fx10 0 V=-V(lift10)*V(nx)/100
+Bfy fy10 0 V=-V(lift10)*V(ny)/100
+Bfz fz10 0 V=100*{P23}-V(lift10)*V(ct)/100
+Xvx fx10 nvx integrate pot={Pm}
+Xvy fy10 nvy integrate pot={Pm}
+Xvz fz10 nvz integrate pot={Pm}
+Xx nvx x10 integrate pot=0.1
+Xy nvy y10 integrate pot=0.1
+* Table IV-4 Z/20 scale; change this pot to .025 for sheet 2 Z/40.
+Xz nvz z20 integrate pot=0.05
+.save V(trk114) V(trk116) V(trk118) V(p50) V(q50) V(r50) V(phi2) V(theta2) V(psi2)
++ V(nvx) V(nvy) V(nvz) V(x10) V(y10) V(z20) V(a10) V(a15)
+.options plotwinsize=0 numdgt=15 reltol=1e-6 method=trap
+.tran 0 6 0 50u uic
+.end

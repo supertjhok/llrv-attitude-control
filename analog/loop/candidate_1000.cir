@@ -1,0 +1,35 @@
+Compensated Bell pitch hardware at S=1000. Regenerate values to change S.
+.param S=1000
+Vstep target 0 PWL(0 0 {1/S} 0 {1.0000001/S} 1)
+Bpilot pre 0 V=2*(V(target)-V(attitude)-2*V(rate))
+Bdelay post 0 V=delay(V(pre),{.1/S}) tripdv=0.1 tripdt={.2u/S}
+Bstick stick 0 V=if(abs(V(post))>0.2,V(post),0) tripdv=0.1 tripdt={.2u/S}
+Eerr err 0 stick rate 1
+Rfilter err filt 40k
+Cfilter filt 0 {1u/S} IC=0
+Bjet jet 0 V=if(V(filt)>0.2,1,if(V(filt)<-0.2,-1,0)) tripdv=0.2 tripdt={.2u/S}
+Bvalve switched 0 V=delay(V(jet),{.04/S}) tripdv=0.2 tripdt={.2u/S}
+Rrocket switched thrust 50k
+Crocket thrust 0 {1u/S} IC=0
+Epatch cmd 0 thrust 0 1.6
+.subckt stage in out params: ri=20k rf=20k ci=1a cf=10p db=170 fu=8Meg
+Ri in n {ri}
+Ci in n {ci}
+Rf out n {rf}
+Cf out n {cf} IC=0
+Cin n 0 15p IC=0
+Gm 0 x 0 n 1
+Ro x 0 {10**(db/20)}
+Co x 0 {1/(2*pi*fu)} IC=0
+Ebuf out 0 x 0 1
+.ends stage
+X10 cmd a10 stage ri=6640 rf=3320 cf=1e-11 ci=1.25e-11 db=170 fu=8Meg
+X5 a10 a5 stage ri=8510.6382978723 rf=212765957446.81 cf=4.7e-08 ci=1e-18 db=170 fu=8Meg
+X15 a5 a15 stage ri=4990 rf=4990 cf=1e-11 ci=2.2e-11 db=170 fu=8Meg
+X1 a15 a1 stage ri=3713.466493605 rf=21276595744.681 cf=4.7e-07 ci=1e-18 db=170 fu=8Meg
+Erate rate 0 a5 0 .5
+Eatt attitude 0 a1 0 {pi/3.6}
+.save V(rate) V(attitude) V(switched) V(filt) V(thrust)
+.options plotwinsize=0 numdgt=15 reltol=1e-6 method=trap
+.tran 0 {102/S} 0 {500u/S} uic
+.end

@@ -1,0 +1,29 @@
+Modern realization of Bell IV-39 pitch. S = model seconds per bench second
+* OPA189 nominal, single pole. No rail/slew clamp, noise or DC errors in this deck.
+.param S=200 Cint=100n tauL=10000 bw=100
+.param aSum=170 fSum=8Meg aInt=170 fInt=8Meg
+.param stop={(4+1/(2*pi*bw))/S}
+Vcmd cmd 0 PWL(0 0 {.9995/S} 0 {1.0005/S} 4 {1.9995/S} 4 {2.0005/S} 0)
+* A(s)=2pi fu/(s+2pi fu/A0), ideal buffer, 15 pF total node capacitance.
+.subckt stage in out params: ri=20k rf=20k cf=10p db=170 fu=8Meg
+Ri in n {ri}
+Rf out n {rf}
+Cf out n {cf} IC=0
+Cin n 0 15p IC=0
+Gm 0 x 0 n 1
+Ro x 0 {10**(db/20)}
+Co x 0 {1/(2*pi*fu)} IC=0
+Ebuf out 0 x 0 1
+.ends stage
+X10 cmd a10 stage ri=40k db={aSum} fu={fSum}
+X5 a10 a5 stage ri={.4/(S*Cint)} rf={tauL/Cint} cf={Cint} db={aInt} fu={fInt}
+X15 a5 a15 stage db={aSum} fu={fSum}
+X1 a15 a1 stage ri={1/(.573*S*Cint)} rf={tauL/Cint} cf={Cint} db={aInt} fu={fInt}
+Eread read 0 a1 0 1
+Rlp read sample 1k
+Clp sample 0 {1/(2*pi*bw*S*1000)} IC=0
+.save V(cmd) V(a10) V(a5) V(a15) V(a1) V(sample)
+.options plotwinsize=0 numdgt=15 reltol=1e-8 abstol=1e-14 vntol=1e-10 method=trap
+.tran 0 {stop} 0 {0.0002/S} uic
+.meas tran finalV FIND V(sample) AT={stop}
+.end

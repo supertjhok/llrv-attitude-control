@@ -1,0 +1,26 @@
+Bell pitch TI experiment 200x  ('189', '189', '189', '189')  lead pF (0.0, 0.0)
+.param S=200
+.temp 25
+Vstep target 0 PWL(0 0 {1/S} 0 {1.0000001/S} 1)
+Bpilot pre 0 V=2*(V(target)-V(attitude)-2*V(rate))
+Bdelay post 0 V=delay(V(pre),{.1/S}) tripdv=0.1 tripdt={0.02u/S}
+Bstick stick 0 V=if(abs(V(post))>0.2,V(post),0) tripdv=0.1 tripdt={0.02u/S}
+Eerr err 0 stick rate 1
+Rfilter err filt 40k
+Cfilter filt 0 {1u/S} IC=0
+Bjet jet 0 V=if(V(filt)>0.2,1,if(V(filt)<-0.2,-1,0)) tripdv=0.2 tripdt={0.02u/S}
+Bvalve switched 0 V=delay(V(jet),{.04/S}) tripdv=0.2 tripdt={0.02u/S}
+Rrocket switched thrust 50k
+Crocket thrust 0 {1u/S} IC=0
+Epatch cmd 0 thrust 0 1.6
+
+Gq 0 rate thrust 0 {S*1u}
+Cq rate 0 1u
+Gtheta 0 attitude rate 0 {S*1u}
+Ctheta attitude 0 1u
+Rdc1 rate 0 1e16
+Rdc2 attitude 0 1e16
+.options threads=1 plotwinsize=0 numdgt=15 reltol=1e-4 method=gear
+.save V(rate) V(attitude) V(switched) V(filt) V(thrust)
+.tran 0 {102/S} 0 {125u/S}
+.end

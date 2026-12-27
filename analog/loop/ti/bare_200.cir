@@ -1,0 +1,45 @@
+Bell pitch TI experiment 200x  ('189', '189', '189', '189')  lead pF (0.0, 0.0)
+.param S=200
+.temp 25
+.include vendor/OPAx189.LIB
+Vcc p 0 15
+Vee m 0 -15
+Vstep target 0 PWL(0 0 {1/S} 0 {1.0000001/S} 1)
+Bpilot pre 0 V=2*(V(target)-V(attitude)-2*V(rate))
+Bdelay post 0 V=delay(V(pre),{.1/S}) tripdv=0.1 tripdt={0.02u/S}
+Bstick stick 0 V=if(abs(V(post))>0.2,V(post),0) tripdv=0.1 tripdt={0.02u/S}
+Eerr err 0 stick rate 1
+Rfilter err filt 40k
+Cfilter filt 0 {1u/S} IC=0
+Bjet jet 0 V=if(V(filt)>0.2,1,if(V(filt)<-0.2,-1,0)) tripdv=0.2 tripdt={0.02u/S}
+Bvalve switched 0 V=delay(V(jet),{.04/S}) tripdv=0.2 tripdt={0.02u/S}
+Rrocket switched thrust 50k
+Crocket thrust 0 {1u/S} IC=0
+Epatch cmd 0 thrust 0 1.6
+
+Vrst rst 0 PWL(0 1 {1n/S} 0)
+.model reset SW(Ron=1 Roff=1e18 Vt=.5 Vh=.01)
+Ri10 cmd n10 6640
+Rf10 a10 n10 3320
+Cf10 a10 n10 1e-11
+X10 0 n10 p m a10 OPAx189
+Ri5 a10 n5 9090.90909090909
+Rf5 a5 n5 45454545454.5455
+Cf5 a5 n5 2.2e-07
+X5 0 n5 p m a5 OPAx189
+Sreset5 a5 n5 rst 0 reset
+Ri15 a5 n15 3320
+Rf15 a15 n15 3320
+Cf15 a15 n15 1e-11
+X15 0 n15 p m a15 OPAx189
+Ri1 a15 n1 8726.64625997165
+Rf1 a1 n1 10000000000
+Cf1 a1 n1 1e-06
+X1 0 n1 p m a1 OPAx189
+Sreset1 a1 n1 rst 0 reset
+Erate rate 0 a5 0 .5
+Eatt attitude 0 a1 0 {pi/3.6}
+.options threads=1 plotwinsize=0 numdgt=15 reltol=1e-4 method=gear
+.save V(rate) V(attitude) V(switched) V(filt) V(thrust) V(a10) V(a15)
+.tran 0 {102/S} 0 {125u/S}
+.end
