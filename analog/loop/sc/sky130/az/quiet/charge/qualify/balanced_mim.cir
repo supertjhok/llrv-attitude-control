@@ -1,0 +1,253 @@
+LLRV SKY130A sampled analog solver
+.lib "sky130A/libs.tech/ngspice/sky130.lib.spice" tt
+.temp 27
+.option method=gear maxord=2 itl4=100 gmin=1e-14 reltol=2e-5 abstol=1e-14 vntol=1e-8
+Vsup vdd 0 1.8
+Vcm vc 0 0.9
+.option abstol=1e-11 vntol=1e-6
+.param T=2.5e-06
+Vup up vc .18
+Vum um vc -.18
+.subckt stageq vdd vc vinp vinm op om
+Iref vdd nb 20u
+Xref nb nb 0 0 sky130_fd_pr__nfet_01v8 w=16 l=1 ad=4.64 as=4.64 pd=32.58 ps=32.58
+Xtail tail nb 0 0 sky130_fd_pr__nfet_01v8 w=32 l=1 ad=9.28 as=9.28 pd=64.58 ps=64.58
+Vbn bn 0 1.12
+Vbp bpc 0 0.42
+Verr gate gp 0
+Xpload ctrl ctrl vdd vdd sky130_fd_pr__pfet_01v8 w=32 l=1 ad=9.28 as=9.28 pd=64.58 ps=64.58
+Xpload2 aux aux vdd vdd sky130_fd_pr__pfet_01v8 w=32 l=1 ad=9.28 as=9.28 pd=64.58 ps=64.58
+Xinp ap gate tail 0 sky130_fd_pr__nfet_01v8 w=19.2 l=0.6 ad=5.568 as=5.568 pd=38.98 ps=38.98
+Xcasp op bn ap 0 sky130_fd_pr__nfet_01v8 w=24 l=0.6 ad=6.96 as=6.96 pd=48.58 ps=48.58
+Xtopp bp ctrl vdd vdd sky130_fd_pr__pfet_01v8 w=36.64 l=1 ad=10.6256 as=10.6256 pd=73.86 ps=73.86
+Xpcp op bpc bp vdd sky130_fd_pr__pfet_01v8 w=48 l=0.6 ad=13.92 as=13.92 pd=96.58 ps=96.58
+Xctp ctp nb 0 0 sky130_fd_pr__nfet_01v8 w=16 l=1 ad=4.64 as=4.64 pd=32.58 ps=32.58
+Xcmp aux sense ctp 0 sky130_fd_pr__nfet_01v8 w=8 l=1 ad=2.32 as=2.32 pd=16.58 ps=16.58
+Ravgp op sense 100Meg
+Xcapavgp op sense sky130_fd_pr__cap_mim_m3_1 w=31.458347388 l=31.458347388 m=1 mf=1
+Xcrp ctrl vc ctp 0 sky130_fd_pr__nfet_01v8 w=8 l=1 ad=2.32 as=2.32 pd=16.58 ps=16.58
+Xcaplp op 0 sky130_fd_pr__cap_mim_m3_1 w=70.545933384 l=70.545933384 m=1 mf=1
+Xinm am gm tail 0 sky130_fd_pr__nfet_01v8 w=19.2 l=0.6 ad=5.568 as=5.568 pd=38.98 ps=38.98
+Xcasm om bn am 0 sky130_fd_pr__nfet_01v8 w=24 l=0.6 ad=6.96 as=6.96 pd=48.58 ps=48.58
+Xtopm bm ctrl vdd vdd sky130_fd_pr__pfet_01v8 w=36.64 l=1 ad=10.6256 as=10.6256 pd=73.86 ps=73.86
+Xpcm om bpc bm vdd sky130_fd_pr__pfet_01v8 w=48 l=0.6 ad=13.92 as=13.92 pd=96.58 ps=96.58
+Xctm ctm nb 0 0 sky130_fd_pr__nfet_01v8 w=16 l=1 ad=4.64 as=4.64 pd=32.58 ps=32.58
+Xcmm aux sense ctm 0 sky130_fd_pr__nfet_01v8 w=8 l=1 ad=2.32 as=2.32 pd=16.58 ps=16.58
+Ravgm om sense 100Meg
+Xcapavgm om sense sky130_fd_pr__cap_mim_m3_1 w=31.458347388 l=31.458347388 m=1 mf=1
+Xcrm ctrl vc ctm 0 sky130_fd_pr__nfet_01v8 w=8 l=1 ad=2.32 as=2.32 pd=16.58 ps=16.58
+Xcaplm om 0 sky130_fd_pr__cap_mim_m3_1 w=70.545933384 l=70.545933384 m=1 mf=1
+Vrst rst 0 PWL(0 1.8 {0.06*T} 1.8 {0.06*T+1n} 0)
+Vrsti rsti 0 PWL(0 0 {0.06*T} 0 {0.06*T+1n} 1.8)
+Vacq acq 0 PULSE(0 1.8 {0.21*T-0.5n} 1n 1n {0.302*T-1n} {T})
+Vacqi acqi 0 PULSE(1.8 0 {0.21*T-0.5n} 1n 1n {0.302*T-1n} {T})
+Vdis dis 0 PULSE(0 1.8 {0.56*T-0.5n} 1n 1n {0.4*T-1n} {T})
+Vdisi disi 0 PULSE(1.8 0 {0.56*T-0.5n} 1n 1n {0.4*T-1n} {T})
+Vzero zero 0 PULSE(0 1.8 {0.17*T-0.5n} 1n 1n {0.33*T-1n} {T})
+Vzeroi zeroi 0 PULSE(1.8 0 {0.17*T-0.5n} 1n 1n {0.33*T-1n} {T})
+Visolate isolate 0 PULSE(1.8 0 {0.12*T-0.5n} 1n 1n {0.42*T-1n} {T})
+Visolatei isolatei 0 PULSE(0 1.8 {0.12*T-0.5n} 1n 1n {0.42*T-1n} {T})
+Vconnect connect 0 PULSE(0 1.8 {0.54*T-0.5n} 1n 1n {0.4*T-1n} {T})
+Vconnecti connecti 0 PULSE(1.8 0 {0.54*T-0.5n} 1n 1n {0.4*T-1n} {T})
+Xswinitpn xp rst op 0 sky130_fd_pr__nfet_01v8 w=1 l=0.15 ad=0.29 as=0.29 pd=2.58 ps=2.58
+Xswinitpp xp rsti op vdd sky130_fd_pr__pfet_01v8 w=2 l=0.15 ad=0.58 as=0.58 pd=4.58 ps=4.58
+Xswrefpn botp zero vc 0 sky130_fd_pr__nfet_01v8 w=0.5 l=0.15 ad=0.145 as=0.145 pd=1.58 ps=1.58
+Xswrefpp botp zeroi vc vdd sky130_fd_pr__pfet_01v8 w=1 l=0.15 ad=0.29 as=0.29 pd=2.58 ps=2.58
+Xswsumpn botp connect xp 0 sky130_fd_pr__nfet_01v8 w=0.5 l=0.15 ad=0.145 as=0.145 pd=1.58 ps=1.58
+Xswsumpp botp connecti xp vdd sky130_fd_pr__pfet_01v8 w=1 l=0.15 ad=0.29 as=0.29 pd=2.58 ps=2.58
+Xswsigpn platep acq vinp 0 sky130_fd_pr__nfet_01v8 w=0.6 l=0.15 ad=0.174 as=0.174 pd=1.78 ps=1.78
+Xswsigpp platep acqi vinp vdd sky130_fd_pr__pfet_01v8 w=1.2 l=0.15 ad=0.348 as=0.348 pd=2.98 ps=2.98
+Xswdispn platep dis vc 0 sky130_fd_pr__nfet_01v8 w=0.6 l=0.15 ad=0.174 as=0.174 pd=1.78 ps=1.78
+Xswdispp platep disi vc vdd sky130_fd_pr__pfet_01v8 w=1.2 l=0.15 ad=0.348 as=0.348 pd=2.98 ps=2.98
+Xcapfp xp fbp sky130_fd_pr__cap_mim_m3_1 w=5 l=5 m=2000 mf=2000
+Rroutep fbp op 5
+Xcapsp platep botp sky130_fd_pr__cap_mim_m3_1 w=5 l=5
+Cparp platep 0 5f
+Cbottomp botp 0 5f
+Rleakp xp op 1T
+Xswinitmn xm rst om 0 sky130_fd_pr__nfet_01v8 w=1 l=0.15 ad=0.29 as=0.29 pd=2.58 ps=2.58
+Xswinitmp xm rsti om vdd sky130_fd_pr__pfet_01v8 w=2 l=0.15 ad=0.58 as=0.58 pd=4.58 ps=4.58
+Xswrefmn botm zero vc 0 sky130_fd_pr__nfet_01v8 w=0.5 l=0.15 ad=0.145 as=0.145 pd=1.58 ps=1.58
+Xswrefmp botm zeroi vc vdd sky130_fd_pr__pfet_01v8 w=1 l=0.15 ad=0.29 as=0.29 pd=2.58 ps=2.58
+Xswsummn botm connect xm 0 sky130_fd_pr__nfet_01v8 w=0.5 l=0.15 ad=0.145 as=0.145 pd=1.58 ps=1.58
+Xswsummp botm connecti xm vdd sky130_fd_pr__pfet_01v8 w=1 l=0.15 ad=0.29 as=0.29 pd=2.58 ps=2.58
+Xswsigmn platem acq vinm 0 sky130_fd_pr__nfet_01v8 w=0.6 l=0.15 ad=0.174 as=0.174 pd=1.78 ps=1.78
+Xswsigmp platem acqi vinm vdd sky130_fd_pr__pfet_01v8 w=1.2 l=0.15 ad=0.348 as=0.348 pd=2.98 ps=2.98
+Xswdismn platem dis vc 0 sky130_fd_pr__nfet_01v8 w=0.6 l=0.15 ad=0.174 as=0.174 pd=1.78 ps=1.78
+Xswdismp platem disi vc vdd sky130_fd_pr__pfet_01v8 w=1.2 l=0.15 ad=0.348 as=0.348 pd=2.98 ps=2.98
+Xcapfm xm fbm sky130_fd_pr__cap_mim_m3_1 w=5 l=5 m=2000 mf=2000
+Rroutem fbm om 5
+Xcapsm platem botm sky130_fd_pr__cap_mim_m3_1 w=5 l=5
+Cparm platem 0 5f
+Cbottomm botm 0 5f
+Rleakm xm om 1T
+Vtrack track 0 PULSE(1.8 0.0 {0.033*T-0.5n} 1n 1n {0.317*T-1n} {T})
+Vtracki tracki 0 PULSE(0.0 1.8 {0.033*T-0.5n} 1n 1n {0.317*T-1n} {T})
+Vcl cl 0 PULSE(0 1.8 {0.05800000000000001*T-0.5n} 1n 1n {0.257*T-1n} {T})
+Vcli cli 0 PULSE(1.8 0.0 {0.05800000000000001*T-0.5n} 1n 1n {0.257*T-1n} {T})
+Vautoz autoz 0 PULSE(0 1.8 {0.078*T-0.5n} 1n 1n {0.212*T-1n} {T})
+Vautozi autozi 0 PULSE(1.8 0.0 {0.078*T-0.5n} 1n 1n {0.212*T-1n} {T})
+Xstartpn gp rst op 0 sky130_fd_pr__nfet_01v8 w=1 l=0.15 ad=0.29 as=0.29 pd=2.58 ps=2.58
+Xstartpp gp rsti op vdd sky130_fd_pr__pfet_01v8 w=2 l=0.15 ad=0.58 as=0.58 pd=4.58 ps=4.58
+Xlinkpn zp track xp 0 sky130_fd_pr__nfet_01v8 w=2.2 l=0.15 ad=0.638 as=0.638 pd=4.98 ps=4.98
+Xlinkpp zp tracki xp vdd sky130_fd_pr__pfet_01v8 w=4.4 l=0.15 ad=1.276 as=1.276 pd=9.38 ps=9.38
+Xfixpn zp cl vc 0 sky130_fd_pr__nfet_01v8 w=2.2 l=0.15 ad=0.638 as=0.638 pd=4.98 ps=4.98
+Xfixpp zp cli vc vdd sky130_fd_pr__pfet_01v8 w=4.4 l=0.15 ad=1.276 as=1.276 pd=9.38 ps=9.38
+Xautozpn gp autoz op 0 sky130_fd_pr__nfet_01v8 w=2.2 l=0.15 ad=0.638 as=0.638 pd=4.98 ps=4.98
+Xautozpp gp autozi op vdd sky130_fd_pr__pfet_01v8 w=4.4 l=0.15 ad=1.276 as=1.276 pd=9.38 ps=9.38
+Xcapazp gp zp sky130_fd_pr__cap_mim_m3_1 w=56 l=56
+Rbleedp gp zp 10T
+Xsensepn tapp acq op 0 sky130_fd_pr__nfet_01v8 w=0.6 l=0.15 ad=0.174 as=0.174 pd=1.78 ps=1.78
+Xsensepp tapp acqi op vdd sky130_fd_pr__pfet_01v8 w=1.2 l=0.15 ad=0.348 as=0.348 pd=2.98 ps=2.98
+Xretpn tapp dis vc 0 sky130_fd_pr__nfet_01v8 w=0.6 l=0.15 ad=0.174 as=0.174 pd=1.78 ps=1.78
+Xretpp tapp disi vc vdd sky130_fd_pr__pfet_01v8 w=1.2 l=0.15 ad=0.348 as=0.348 pd=2.98 ps=2.98
+Xcappickp tapp midp sky130_fd_pr__cap_mim_m3_1 w=2.5 l=2.5
+Xcapinjp midp botp sky130_fd_pr__cap_mim_m3_1 w=2.5 l=2.5
+Xcaploadp midp vc sky130_fd_pr__cap_mim_m3_1 w=33.431031055 l=33.431031055
+Rmidp midp vc 1T
+Xstartmn gm rst om 0 sky130_fd_pr__nfet_01v8 w=1 l=0.15 ad=0.29 as=0.29 pd=2.58 ps=2.58
+Xstartmp gm rsti om vdd sky130_fd_pr__pfet_01v8 w=2 l=0.15 ad=0.58 as=0.58 pd=4.58 ps=4.58
+Xlinkmn zm track xm 0 sky130_fd_pr__nfet_01v8 w=2.2 l=0.15 ad=0.638 as=0.638 pd=4.98 ps=4.98
+Xlinkmp zm tracki xm vdd sky130_fd_pr__pfet_01v8 w=4.4 l=0.15 ad=1.276 as=1.276 pd=9.38 ps=9.38
+Xfixmn zm cl vc 0 sky130_fd_pr__nfet_01v8 w=2.2 l=0.15 ad=0.638 as=0.638 pd=4.98 ps=4.98
+Xfixmp zm cli vc vdd sky130_fd_pr__pfet_01v8 w=4.4 l=0.15 ad=1.276 as=1.276 pd=9.38 ps=9.38
+Xautozmn gm autoz om 0 sky130_fd_pr__nfet_01v8 w=2.2 l=0.15 ad=0.638 as=0.638 pd=4.98 ps=4.98
+Xautozmp gm autozi om vdd sky130_fd_pr__pfet_01v8 w=4.4 l=0.15 ad=1.276 as=1.276 pd=9.38 ps=9.38
+Xcapazm gm zm sky130_fd_pr__cap_mim_m3_1 w=56 l=56
+Rbleedm gm zm 10T
+Xsensemn tapm acq om 0 sky130_fd_pr__nfet_01v8 w=0.6 l=0.15 ad=0.174 as=0.174 pd=1.78 ps=1.78
+Xsensemp tapm acqi om vdd sky130_fd_pr__pfet_01v8 w=1.2 l=0.15 ad=0.348 as=0.348 pd=2.98 ps=2.98
+Xretmn tapm dis vc 0 sky130_fd_pr__nfet_01v8 w=0.6 l=0.15 ad=0.174 as=0.174 pd=1.78 ps=1.78
+Xretmp tapm disi vc vdd sky130_fd_pr__pfet_01v8 w=1.2 l=0.15 ad=0.348 as=0.348 pd=2.98 ps=2.98
+Xcappickm tapm midm sky130_fd_pr__cap_mim_m3_1 w=2.5 l=2.5
+Xcapinjm midm botm sky130_fd_pr__cap_mim_m3_1 w=2.5 l=2.5
+Xcaploadm midm vc sky130_fd_pr__cap_mim_m3_1 w=33.431031055 l=33.431031055
+Rmidm midm vc 1T
+.ends
+.subckt stagey vdd vc vinp vinm op om
+Iref vdd nb 20u
+Xref nb nb 0 0 sky130_fd_pr__nfet_01v8 w=16 l=1 ad=4.64 as=4.64 pd=32.58 ps=32.58
+Xtail tail nb 0 0 sky130_fd_pr__nfet_01v8 w=32 l=1 ad=9.28 as=9.28 pd=64.58 ps=64.58
+Vbn bn 0 1.12
+Vbp bpc 0 0.42
+Verr gate gp 0
+Xpload ctrl ctrl vdd vdd sky130_fd_pr__pfet_01v8 w=32 l=1 ad=9.28 as=9.28 pd=64.58 ps=64.58
+Xpload2 aux aux vdd vdd sky130_fd_pr__pfet_01v8 w=32 l=1 ad=9.28 as=9.28 pd=64.58 ps=64.58
+Xinp ap gate tail 0 sky130_fd_pr__nfet_01v8 w=19.2 l=0.6 ad=5.568 as=5.568 pd=38.98 ps=38.98
+Xcasp op bn ap 0 sky130_fd_pr__nfet_01v8 w=24 l=0.6 ad=6.96 as=6.96 pd=48.58 ps=48.58
+Xtopp bp ctrl vdd vdd sky130_fd_pr__pfet_01v8 w=36.64 l=1 ad=10.6256 as=10.6256 pd=73.86 ps=73.86
+Xpcp op bpc bp vdd sky130_fd_pr__pfet_01v8 w=48 l=0.6 ad=13.92 as=13.92 pd=96.58 ps=96.58
+Xctp ctp nb 0 0 sky130_fd_pr__nfet_01v8 w=16 l=1 ad=4.64 as=4.64 pd=32.58 ps=32.58
+Xcmp aux sense ctp 0 sky130_fd_pr__nfet_01v8 w=8 l=1 ad=2.32 as=2.32 pd=16.58 ps=16.58
+Ravgp op sense 100Meg
+Xcapavgp op sense sky130_fd_pr__cap_mim_m3_1 w=31.458347388 l=31.458347388 m=1 mf=1
+Xcrp ctrl vc ctp 0 sky130_fd_pr__nfet_01v8 w=8 l=1 ad=2.32 as=2.32 pd=16.58 ps=16.58
+Xcaplp op 0 sky130_fd_pr__cap_mim_m3_1 w=70.545933384 l=70.545933384 m=1 mf=1
+Xinm am gm tail 0 sky130_fd_pr__nfet_01v8 w=19.2 l=0.6 ad=5.568 as=5.568 pd=38.98 ps=38.98
+Xcasm om bn am 0 sky130_fd_pr__nfet_01v8 w=24 l=0.6 ad=6.96 as=6.96 pd=48.58 ps=48.58
+Xtopm bm ctrl vdd vdd sky130_fd_pr__pfet_01v8 w=36.64 l=1 ad=10.6256 as=10.6256 pd=73.86 ps=73.86
+Xpcm om bpc bm vdd sky130_fd_pr__pfet_01v8 w=48 l=0.6 ad=13.92 as=13.92 pd=96.58 ps=96.58
+Xctm ctm nb 0 0 sky130_fd_pr__nfet_01v8 w=16 l=1 ad=4.64 as=4.64 pd=32.58 ps=32.58
+Xcmm aux sense ctm 0 sky130_fd_pr__nfet_01v8 w=8 l=1 ad=2.32 as=2.32 pd=16.58 ps=16.58
+Ravgm om sense 100Meg
+Xcapavgm om sense sky130_fd_pr__cap_mim_m3_1 w=31.458347388 l=31.458347388 m=1 mf=1
+Xcrm ctrl vc ctm 0 sky130_fd_pr__nfet_01v8 w=8 l=1 ad=2.32 as=2.32 pd=16.58 ps=16.58
+Xcaplm om 0 sky130_fd_pr__cap_mim_m3_1 w=70.545933384 l=70.545933384 m=1 mf=1
+Vrst rst 0 PWL(0 1.8 {0.06*T} 1.8 {0.06*T+1n} 0)
+Vrsti rsti 0 PWL(0 0 {0.06*T} 0 {0.06*T+1n} 1.8)
+Vacq acq 0 PULSE(0 1.8 {0.21*T+0.5*T-0.5n} 1n 1n {0.302*T-1n} {T})
+Vacqi acqi 0 PULSE(1.8 0 {0.21*T+0.5*T-0.5n} 1n 1n {0.302*T-1n} {T})
+Vdis dis 0 PULSE(0 1.8 {0.56*T+0.5*T-0.5n} 1n 1n {0.4*T-1n} {T})
+Vdisi disi 0 PULSE(1.8 0 {0.56*T+0.5*T-0.5n} 1n 1n {0.4*T-1n} {T})
+Vzero zero 0 PULSE(0 1.8 {0.17*T+0.5*T-0.5n} 1n 1n {0.33*T-1n} {T})
+Vzeroi zeroi 0 PULSE(1.8 0 {0.17*T+0.5*T-0.5n} 1n 1n {0.33*T-1n} {T})
+Visolate isolate 0 PULSE(1.8 0 {0.12*T+0.5*T-0.5n} 1n 1n {0.42*T-1n} {T})
+Visolatei isolatei 0 PULSE(0 1.8 {0.12*T+0.5*T-0.5n} 1n 1n {0.42*T-1n} {T})
+Vconnect connect 0 PULSE(0 1.8 {0.54*T+0.5*T-0.5n} 1n 1n {0.4*T-1n} {T})
+Vconnecti connecti 0 PULSE(1.8 0 {0.54*T+0.5*T-0.5n} 1n 1n {0.4*T-1n} {T})
+Xswinitpn xp rst op 0 sky130_fd_pr__nfet_01v8 w=1 l=0.15 ad=0.29 as=0.29 pd=2.58 ps=2.58
+Xswinitpp xp rsti op vdd sky130_fd_pr__pfet_01v8 w=2 l=0.15 ad=0.58 as=0.58 pd=4.58 ps=4.58
+Xswrefpn botp zero vc 0 sky130_fd_pr__nfet_01v8 w=0.5 l=0.15 ad=0.145 as=0.145 pd=1.58 ps=1.58
+Xswrefpp botp zeroi vc vdd sky130_fd_pr__pfet_01v8 w=1 l=0.15 ad=0.29 as=0.29 pd=2.58 ps=2.58
+Xswsumpn botp connect xp 0 sky130_fd_pr__nfet_01v8 w=0.5 l=0.15 ad=0.145 as=0.145 pd=1.58 ps=1.58
+Xswsumpp botp connecti xp vdd sky130_fd_pr__pfet_01v8 w=1 l=0.15 ad=0.29 as=0.29 pd=2.58 ps=2.58
+Xswsigpn platep acq vinp 0 sky130_fd_pr__nfet_01v8 w=0.6 l=0.15 ad=0.174 as=0.174 pd=1.78 ps=1.78
+Xswsigpp platep acqi vinp vdd sky130_fd_pr__pfet_01v8 w=1.2 l=0.15 ad=0.348 as=0.348 pd=2.98 ps=2.98
+Xswdispn platep dis vc 0 sky130_fd_pr__nfet_01v8 w=0.6 l=0.15 ad=0.174 as=0.174 pd=1.78 ps=1.78
+Xswdispp platep disi vc vdd sky130_fd_pr__pfet_01v8 w=1.2 l=0.15 ad=0.348 as=0.348 pd=2.98 ps=2.98
+Xcapfp xp fbp sky130_fd_pr__cap_mim_m3_1 w=5 l=5 m=2000 mf=2000
+Rroutep fbp op 5
+Xcapsp platep botp sky130_fd_pr__cap_mim_m3_1 w=5 l=5
+Cparp platep 0 5f
+Cbottomp botp 0 5f
+Rleakp xp op 1T
+Xswinitmn xm rst om 0 sky130_fd_pr__nfet_01v8 w=1 l=0.15 ad=0.29 as=0.29 pd=2.58 ps=2.58
+Xswinitmp xm rsti om vdd sky130_fd_pr__pfet_01v8 w=2 l=0.15 ad=0.58 as=0.58 pd=4.58 ps=4.58
+Xswrefmn botm zero vc 0 sky130_fd_pr__nfet_01v8 w=0.5 l=0.15 ad=0.145 as=0.145 pd=1.58 ps=1.58
+Xswrefmp botm zeroi vc vdd sky130_fd_pr__pfet_01v8 w=1 l=0.15 ad=0.29 as=0.29 pd=2.58 ps=2.58
+Xswsummn botm connect xm 0 sky130_fd_pr__nfet_01v8 w=0.5 l=0.15 ad=0.145 as=0.145 pd=1.58 ps=1.58
+Xswsummp botm connecti xm vdd sky130_fd_pr__pfet_01v8 w=1 l=0.15 ad=0.29 as=0.29 pd=2.58 ps=2.58
+Xswsigmn platem acq vinm 0 sky130_fd_pr__nfet_01v8 w=0.6 l=0.15 ad=0.174 as=0.174 pd=1.78 ps=1.78
+Xswsigmp platem acqi vinm vdd sky130_fd_pr__pfet_01v8 w=1.2 l=0.15 ad=0.348 as=0.348 pd=2.98 ps=2.98
+Xswdismn platem dis vc 0 sky130_fd_pr__nfet_01v8 w=0.6 l=0.15 ad=0.174 as=0.174 pd=1.78 ps=1.78
+Xswdismp platem disi vc vdd sky130_fd_pr__pfet_01v8 w=1.2 l=0.15 ad=0.348 as=0.348 pd=2.98 ps=2.98
+Xcapfm xm fbm sky130_fd_pr__cap_mim_m3_1 w=5 l=5 m=2000 mf=2000
+Rroutem fbm om 5
+Xcapsm platem botm sky130_fd_pr__cap_mim_m3_1 w=5 l=5
+Cparm platem 0 5f
+Cbottomm botm 0 5f
+Rleakm xm om 1T
+Vtrack track 0 PULSE(1.8 0.0 {0.033*T+0.5*T-0.5n} 1n 1n {0.317*T-1n} {T})
+Vtracki tracki 0 PULSE(0.0 1.8 {0.033*T+0.5*T-0.5n} 1n 1n {0.317*T-1n} {T})
+Vcl cl 0 PULSE(0 1.8 {0.05800000000000001*T+0.5*T-0.5n} 1n 1n {0.257*T-1n} {T})
+Vcli cli 0 PULSE(1.8 0.0 {0.05800000000000001*T+0.5*T-0.5n} 1n 1n {0.257*T-1n} {T})
+Vautoz autoz 0 PULSE(0 1.8 {0.078*T+0.5*T-0.5n} 1n 1n {0.212*T-1n} {T})
+Vautozi autozi 0 PULSE(1.8 0.0 {0.078*T+0.5*T-0.5n} 1n 1n {0.212*T-1n} {T})
+Xstartpn gp rst op 0 sky130_fd_pr__nfet_01v8 w=1 l=0.15 ad=0.29 as=0.29 pd=2.58 ps=2.58
+Xstartpp gp rsti op vdd sky130_fd_pr__pfet_01v8 w=2 l=0.15 ad=0.58 as=0.58 pd=4.58 ps=4.58
+Xlinkpn zp track xp 0 sky130_fd_pr__nfet_01v8 w=2.2 l=0.15 ad=0.638 as=0.638 pd=4.98 ps=4.98
+Xlinkpp zp tracki xp vdd sky130_fd_pr__pfet_01v8 w=4.4 l=0.15 ad=1.276 as=1.276 pd=9.38 ps=9.38
+Xfixpn zp cl vc 0 sky130_fd_pr__nfet_01v8 w=2.2 l=0.15 ad=0.638 as=0.638 pd=4.98 ps=4.98
+Xfixpp zp cli vc vdd sky130_fd_pr__pfet_01v8 w=4.4 l=0.15 ad=1.276 as=1.276 pd=9.38 ps=9.38
+Xautozpn gp autoz op 0 sky130_fd_pr__nfet_01v8 w=2.2 l=0.15 ad=0.638 as=0.638 pd=4.98 ps=4.98
+Xautozpp gp autozi op vdd sky130_fd_pr__pfet_01v8 w=4.4 l=0.15 ad=1.276 as=1.276 pd=9.38 ps=9.38
+Xcapazp gp zp sky130_fd_pr__cap_mim_m3_1 w=56 l=56
+Rbleedp gp zp 10T
+Xsensepn tapp acq op 0 sky130_fd_pr__nfet_01v8 w=0.6 l=0.15 ad=0.174 as=0.174 pd=1.78 ps=1.78
+Xsensepp tapp acqi op vdd sky130_fd_pr__pfet_01v8 w=1.2 l=0.15 ad=0.348 as=0.348 pd=2.98 ps=2.98
+Xretpn tapp dis vc 0 sky130_fd_pr__nfet_01v8 w=0.6 l=0.15 ad=0.174 as=0.174 pd=1.78 ps=1.78
+Xretpp tapp disi vc vdd sky130_fd_pr__pfet_01v8 w=1.2 l=0.15 ad=0.348 as=0.348 pd=2.98 ps=2.98
+Xcappickp tapp midp sky130_fd_pr__cap_mim_m3_1 w=2.5 l=2.5
+Xcapinjp midp botp sky130_fd_pr__cap_mim_m3_1 w=2.5 l=2.5
+Xcaploadp midp vc sky130_fd_pr__cap_mim_m3_1 w=33.431031055 l=33.431031055
+Rmidp midp vc 1T
+Xstartmn gm rst om 0 sky130_fd_pr__nfet_01v8 w=1 l=0.15 ad=0.29 as=0.29 pd=2.58 ps=2.58
+Xstartmp gm rsti om vdd sky130_fd_pr__pfet_01v8 w=2 l=0.15 ad=0.58 as=0.58 pd=4.58 ps=4.58
+Xlinkmn zm track xm 0 sky130_fd_pr__nfet_01v8 w=2.2 l=0.15 ad=0.638 as=0.638 pd=4.98 ps=4.98
+Xlinkmp zm tracki xm vdd sky130_fd_pr__pfet_01v8 w=4.4 l=0.15 ad=1.276 as=1.276 pd=9.38 ps=9.38
+Xfixmn zm cl vc 0 sky130_fd_pr__nfet_01v8 w=2.2 l=0.15 ad=0.638 as=0.638 pd=4.98 ps=4.98
+Xfixmp zm cli vc vdd sky130_fd_pr__pfet_01v8 w=4.4 l=0.15 ad=1.276 as=1.276 pd=9.38 ps=9.38
+Xautozmn gm autoz om 0 sky130_fd_pr__nfet_01v8 w=2.2 l=0.15 ad=0.638 as=0.638 pd=4.98 ps=4.98
+Xautozmp gm autozi om vdd sky130_fd_pr__pfet_01v8 w=4.4 l=0.15 ad=1.276 as=1.276 pd=9.38 ps=9.38
+Xcapazm gm zm sky130_fd_pr__cap_mim_m3_1 w=56 l=56
+Rbleedm gm zm 10T
+Xsensemn tapm acq om 0 sky130_fd_pr__nfet_01v8 w=0.6 l=0.15 ad=0.174 as=0.174 pd=1.78 ps=1.78
+Xsensemp tapm acqi om vdd sky130_fd_pr__pfet_01v8 w=1.2 l=0.15 ad=0.348 as=0.348 pd=2.98 ps=2.98
+Xretmn tapm dis vc 0 sky130_fd_pr__nfet_01v8 w=0.6 l=0.15 ad=0.174 as=0.174 pd=1.78 ps=1.78
+Xretmp tapm disi vc vdd sky130_fd_pr__pfet_01v8 w=1.2 l=0.15 ad=0.348 as=0.348 pd=2.98 ps=2.98
+Xcappickm tapm midm sky130_fd_pr__cap_mim_m3_1 w=2.5 l=2.5
+Xcapinjm midm botm sky130_fd_pr__cap_mim_m3_1 w=2.5 l=2.5
+Xcaploadm midm vc sky130_fd_pr__cap_mim_m3_1 w=33.431031055 l=33.431031055
+Rmidm midm vc 1T
+.ends
+Xq vdd vc up um qp qm stageq
+Xy vdd vc qp qm yp ym stagey
+.control
+set wr_singlescale
+set wr_vecnames
+set numdgt=13
+tran 25n 121.2u 0 25n
+wrdata trace.dat v(qp) v(qm) v(yp) v(ym) i(Vsup)
+quit
+.endc
+.end

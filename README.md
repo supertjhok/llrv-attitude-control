@@ -15,8 +15,29 @@ The [LTspice reconstruction](analog/README.md) follows Bell’s 1962 analog comp
 - [Compensation and time scaling](analog/loop/OPTIMIZATION.md)
 - [Time-step convergence](analog/loop/MESH.md)
 - [TI macromodel results and instructions](analog/loop/ti/README.md)
+- [TI uncertainty study](analog/loop/ti/UNCERTAINTY.md) and [interactive schematic](analog/loop/ti/circuit.html)
 
 The Python replay runs independently. The circuit experiments have additional dependencies described in their own guides. The TI libraries are separate downloads from Texas Instruments.
+
+## Can a clocked chip do the same job?
+
+A switched capacitor moves a small packet of charge every clock. The charge carries a continuously variable signal. At 400 kHz and 2,000 updates per model second, the circuit would emulate 100 seconds in half a second. That is the intended hardware time. A transistor simulation takes much longer.
+
+| Question | Experiment |
+|---|---|
+| Why can a staircase change when a rocket fires? | [Clocked pitch model and ramp readout](analog/loop/sc/README.md) |
+| How do the switches disturb the charge? | [Bottom-plate sampling](analog/loop/sc/gen2/README.md) and [SKY130 transistors](analog/loop/sc/sky130/README.md) |
+| Can we remove offset without erasing the state? | [Autozero](analog/loop/sc/sky130/az/README.md) and [periodic noise](analog/loop/sc/sky130/az/quiet/README.md) |
+| What happens across manufacturing and operating conditions? | [Coupled stages](analog/loop/sc/sky130/az/quiet/charge/qualify/README.md) and [revision 2](analog/loop/sc/sky130/az/quiet/charge/qualify/rev2/README.md) |
+| How much does calibration cost? | [Transistor-level controls](analog/loop/sc/sky130/az/quiet/charge/qualify/rev2/rev3/README.md) and [revision 4 power, reset and sampled noise](analog/loop/sc/sky130/az/quiet/charge/qualify/rev2/rev3/rev4/README.md) |
+
+Revision 4 saves about 24 µW per stage at nominal midscale. The two DAC shunts dominate its modeled DAC noise. Its evidence consists of circuit simulations and short startup tests. The 230-firing benchmark above belongs to the continuous-time study.
+
+### Check the circuit studies
+
+Run `bash analog/check.sh` from the repository root on Linux or WSL with Python 3, NumPy, SciPy, Matplotlib and g++ installed. It checks the stored results, generated decks and numerical kernels in separate processes. Raw simulator caches, vendor models and the PDK are excluded. See the linked studies for regeneration instructions.
+
+For the SKY130 runs set `SKY130A` to the installed PDK and `NGSOURCE` to a full checkout of [the ngspice fork](https://github.com/mandalsoumyajit/ngspice/tree/ltspice-extensions). The [diagnostic build](analog/loop/sc/sky130/az/quiet/build.sh) instruments a temporary snapshot of b077f4ff. The [opt-in sampled PNoise acceleration](analog/loop/sc/sky130/az/quiet/charge/qualify/ACCELERATION.md) uses [3af3d566](https://github.com/mandalsoumyajit/ngspice/commit/3af3d5664575fad097c69776dee6f909b49ff16f) separately. Set `FAST_NGSPICE` to that build's executable for the revision 2 native sweep.
 
 ## Source and scope
 

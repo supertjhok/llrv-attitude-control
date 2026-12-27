@@ -58,13 +58,13 @@ struct History {
     }
 };
 
-template<class T, bool delayed=false> int simulate_impl(int steps, int hz, int stride, int seed, int capacity,
+template<class T, bool delayed=false, bool per_step=false> int simulate_impl(int steps, int hz, int stride, int seed, int capacity,
                       const T* F, const T* pulse, const double* noise,
                       const T* initial, const T* force, const T* gains,
                       T* out, T* edges, double* peaks, double lagQ=0, double lagTheta=0) {
     History qhist(lagQ), thist(lagTheta);
     double pastQ=0, pastTheta=0;
-    const int rp=hz/10, rv=hz/25, block=hz/200;
+    const int rp=hz/10, rv=hz/25, block=per_step ? 1 : hz/200;
     const double dt=1./hz, beta=-std::expm1(-dt/.04);
     std::vector<T> pilot(rp), valve(rv+1);
     std::mt19937_64 gen(seed);
@@ -134,6 +134,14 @@ API int simulate_loop(int steps,int hz,int stride,int seed,int capacity,
              const double* F,const double* pulse,const double* noise,const double* initial,
              const double* force,const double* gains,double* out,double* edges,double* peaks) {
     return simulate_impl(steps,hz,stride,seed,capacity,F,pulse,noise,initial,force,gains,out,edges,peaks);
+}
+
+// External noise synthesized from circuit spectra. Each increment has its own row.
+API int forced_loop(int steps,int hz,int stride,int seed,int capacity,
+             const double* F,const double* pulse,const double* noise,const double* initial,
+             const double* force,const double* gains,double* out,double* edges,double* peaks) {
+    return simulate_impl<double,false,true>(steps,hz,stride,0,capacity,F,pulse,noise,initial,
+                                           force,gains,out,edges,peaks);
 }
 
 API int delayed_loop(int steps,int hz,int stride,int seed,int capacity,

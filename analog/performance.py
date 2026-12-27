@@ -1,4 +1,5 @@
 """Finite-time error budget for a modern four-amplifier Bell IV-39 pitch patch."""
+from scipy.integrate import trapezoid
 from dataclasses import dataclass
 import argparse
 import csv
@@ -121,7 +122,7 @@ def flicker(a, b, f, lf, t, points=800):
     rhs = np.eye(len(a))[-1] - np.exp(-jw[:, None]*t)*f[-1]
     h = np.linalg.solve(jw[:, None, None]*np.eye(len(a))-a.T, rhs[..., None])
     resp = h[..., 0] @ b[:, 1:8:2]
-    return np.trapezoid(np.abs(resp)**2 @ lf, np.log(freq))
+    return trapezoid(np.abs(resp)**2 @ lf, np.log(freq))
 
 
 def solve_pulse(a, b, speed, t):

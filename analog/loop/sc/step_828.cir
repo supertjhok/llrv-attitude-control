@@ -1,0 +1,59 @@
+LLRV switched capacitor pitch / step / 828
+.param S=200 N=1000 T={1/(S*N)} dead=0.02 edge={min(1n,T*dead/5)}
+.param K=0.1 Rs=1000 Cp=0p
+.temp 25
+.options threads=1 plotwinsize=0 numdgt=15 reltol=1e-5 method=gear
+.model swc SW(Ron={Rs} Roff=1e15 Vt=0.5 Vh=0)
+.model init SW(Ron=1 Roff=1e16 Vt=0.5 Vh=0)
+Vreset rst 0 PWL(0 1 {0.04*T} 1 {0.04*T+edge} 0)
+.include ../ti/vendor/OPAx828.LIB
+Vcc p 0 15
+Vee m 0 -15
+Vdrive cmd 0 PWL(0 0 {0.06*T} 0 {0.07*T} 1.6)
+Vs5 s5 0 PULSE(0 1 {(0.1)*T-edge/2} {edge} {edge} {0.40*T-edge} {T})
+Vx5 x5 0 PULSE(0 1 {(0.5+dead)*T-edge/2} {edge} {edge} {0.40*T-edge} {T})
+Vs1 s1 0 PULSE(0 1 {(0.6)*T-edge/2} {edge} {edge} {0.40*T-edge} {T})
+Vx1 x1 0 PULSE(0 1 {(1+dead)*T-edge/2} {edge} {edge} {0.40*T-edge} {T})
+Ri10 cmd n10 6640
+Rf10 a10 n10 3320
+Ci10 cmd n10 5p
+Cf10 a10 n10 10p
+X10 0 n10 p m a10 OPAx828
+Ssample5 a10 h5 s5 0 swc
+Stransfer5 h5 n5 x5 0 swc
+Cs5 h5 0 {100p*K*1000/N}
+Cstray5 h5 0 {Cp+1e-20}
+Cf5 a5 n5 {40n*K}
+Rleak5 a5 n5 {1e4/(40n*K)}
+Sreset5 a5 n5 rst 0 init
+X5 0 n5 p m a5 OPAx828
+Ri15 a5 n15 3320
+Rf15 a15 n15 3320
+Ci15 a5 n15 10p
+Cf15 a15 n15 10p
+X15 0 n15 p m a15 OPAx828
+Ssample1 a15 h1 s1 0 swc
+Stransfer1 h1 n1 x1 0 swc
+Cs1 h1 0 {57.29577951308232p*K*1000/N}
+Cstray1 h1 0 {Cp+1e-20}
+Cf1 a1 n1 {100n*K}
+Rleak1 a1 n1 {1e4/(100n*K)}
+Sreset1 a1 n1 rst 0 init
+X1 0 n1 p m a1 OPAx828
+Eq q 0 a5 0 .5
+Ey y 0 a1 0 {pi/3.6}
+.param L=0.3
+Bq qbuf 0 V=V(q)+L*V(cmd)/(1.6*N)
+By ybuf 0 V=V(y)+L*V(q)/N
+.model track SW(Ron=10 Roff=1e16 Vt=.5 Vh=0)
+Vrq rq 0 PULSE(0 1 {0.8*T-edge/2} {edge} {edge} {.1*T-edge} {T})
+Srq qbuf rate rq 0 track
+Chq rate 0 1n
+Sr0q rate 0 rst 0 init
+Vry ry 0 PULSE(0 1 {0.3*T-edge/2} {edge} {edge} {.1*T-edge} {T})
+Sry ybuf attitude ry 0 track
+Chy attitude 0 1n
+Sr0y attitude 0 rst 0 init
+.save V(rate) V(attitude) V(q) V(y) V(h5) V(h1) V(a10) V(a15) V(s5) V(x5) V(s1) V(x1) V(cmd)
+.tran 0 {32.18*T} 0 {T/32}
+.end

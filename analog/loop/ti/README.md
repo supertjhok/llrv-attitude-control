@@ -1,5 +1,7 @@
 # Phase compensation with TI op amps
 
+[Interactive circuit and clock selector](circuit.html) · [Schematic at 200×](circuit.svg) · [Uncertainty, parasitics and noise](UNCERTAINTY.md)
+
 **At 200× with four OPA189s, use 9.3 pF across the A10 input resistor and 20.2 pF across the A15 input resistor as starting values.** The earlier 12.5 and 28 pF pair overcompensates this implementation. The new pair reduces RMS opening error by a factor of 57 relative to that pair and 162 relative to no lead. These are effective capacitances including strays. Keep the 10 pF feedback capacitors.
 
 [Retuned LTspice deck](tuned_200.cir) · [Earlier values](original_200.cir) · [No lead](bare_200.cir) · [Ideal reference](ref_200.cir) · [Per-firing data](events.csv) · [All transients](closed_loop.csv) · [AC results](phase.csv)

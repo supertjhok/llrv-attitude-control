@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLRV · Inside the analog computer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183648;background:#edf3ed;font:17px/1.55 'Segoe UI',Arial,sans-serif}main{width:min(1120px,93%);margin:38px auto}h1,h2{font:normal clamp(34px,4vw,54px)/1.15 Georgia,serif;margin:.35em 0}h2{font-size:31px}p{max-width:85ch}a,summary{color:#00675c;font-weight:600}summary{cursor:pointer}header,section,details{margin:1.4rem 0}label,.kicker{font:bold 15px Consolas,monospace;letter-spacing:.04em;color:#00675c}.bar{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin:1.1rem 0}select{padding:.5rem .8rem;border:1px solid #94aaa3;font:inherit;border-radius:5px;color:inherit;background:#fffef9}
+.bar a:first-of-type{margin-left:auto}#drawing,section,details{background:#fffef9;border:1px solid #c8d8cf;border-radius:12px;overflow:auto}svg{display:block;width:100%;min-width:860px}section,details{padding:clamp(14px,2.5vw,32px)}.row{display:grid;grid-template-columns:minmax(14em,1fr) 2fr 105px;align-items:center;gap:15px;margin:.55em 0}.row span{background:#e8ebe5}.row i{background:#007569;height:12px;display:block}.row b{text-align:right;font:600 16px Consolas,monospace}.row:nth-child(2) i,.row:nth-child(3) i{background:#bb431d}.row:last-child i{background:#315aa0}#total{font:600 19px/1.5 Consolas,monospace;border-top:1px solid #dce5de;padding-top:14px}pre{font:14px/1.5 Consolas,monospace}.narrow{display:none}
+@media(max-width:900px){.narrow{display:block} .bar a:first-of-type{margin-left:0}.row{grid-template-columns:1fr 95px;gap:0}.row span{grid-row:2;grid-column:1/-1}.row b{font-size:14px}.row i{height:7px}.row{margin:1rem 0}}
+</style></head>
+<body><main><header><div class="kicker">ENGINEERING APOLLO &nbsp; / &nbsp; CIRCUIT NOTEBOOK</div>
+<h1>Inside the analog computer</h1>
+<p>Trace the thruster command through four amplifiers. The first pair computes pitch rate. The second pair integrates that rate into an angle. Pick a clock speed to change the circuit and see which errors matter.</p></header>
+<div class="bar"><label for="clock">TIME SCALE</label><select id="clock"></select><b id="time"></b>
+<a id="svgfile">Save drawing</a><a id="cirfile">Save LTspice deck</a></div>
+<p class="narrow">Scroll the circuit sideways to see both integrators.</p>
+<div id="drawing" tabindex="0">INIT_SVG</div>
+<section><div class="kicker">230 OPENINGS &nbsp; / &nbsp; MODEL TIME</div>
+<h2>What moves the firing times?</h2>
+<p>Each bar shows a source’s RMS contribution to the spread in valve opening times, in model microseconds. The longest bar sets the scale for each circuit.</p>
+<div id="bars"></div><p id="total" aria-live="polite"></p><p id="bias"></p><p id="sensitivity"></p>
+<p>These estimates use measured and trimmed gains, ±0.2 pF small-capacitor tolerances, 0–0.4 pF across components, 0–2 pF on summing nodes and 0–5 pF on outputs. The amplifier variations are engineering assumptions. Noise is limited to 200 Hz in model time.</p>
+<p>Phase trimming assumes the net phase of each pair can be adjusted to the equivalent of ±0.05 pF at its lead capacitor. The estimates exclude the nominal circuit’s error relative to an ideal computer.</p></section>
+<details><summary>Pilot, rocket and simulation settings</summary>
+<p>The feedback loop compares a unit step at one model second with angle and twice the rate. The pilot gain is two. A 100 ms reaction delay and ±0.2 dead zone precede the rate subtraction. A 40 ms filter feeds the ±0.2 relay. A 40 ms valve delay and 50 ms rocket time constant produce thrust. All these times scale with the clock.</p>
+<p>For LTspice, extract the libraries needed for the selected speed to a <code>vendor</code> folder beside the saved circuit. The manufacturer’s PSpice models are separate downloads.</p><div id="models"></div>
+<p>The deck contains nominal passives and the full controller. It reproduces the 250 µs step check in model time. The uncertainty experiments vary this circuit separately.</p><pre id="netlist"></pre></details>
+</main>
+<script>
+const runs=RUN_DATA, el=id=>document.getElementById(id), select=el('clock');
+for(const s in runs)select.add(new Option(Number(s).toLocaleString('en-US')+'×',s));
+select.value='200';
+function file(id,content,type,name){
+ const a=el(id);if(a.href)URL.revokeObjectURL(a.href);
+ a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;
+}
+function render(){
+ const s=+select.value,{svg,deck,stats:r}=runs[s];
+ el('time').textContent=(s>100?100000/s+' ms':100/s+' s')+' on the bench';
+ el('drawing').innerHTML=svg;el('netlist').textContent=deck;
+ file('svgfile',svg,'image/svg+xml','pitch_'+s+'.svg');file('cirfile',deck,'text/plain','pitch_'+s+'.cir');
+ const items=[['Gain calibration','calibration'],['Lead & feedback capacitors','small_caps'],['Stray capacitance across parts','bridges'],['Capacitance to ground','ground'],['Amplifier lag variation','active_lag'],['Offset & bias currents','active_dc'],['Noise on one board','noise']];
+ const fmt=x=>x<.001?' <0.001':x.toLocaleString('en-US',{maximumFractionDigits:x<1?3:2});
+ const vals=items.map(i=>1000*r[i[1]+'_opening_ms']);
+ el('bars').replaceChildren();
+ items.forEach(([title,key],i)=>{
+ const row=document.createElement('div');row.className='row';
+ row.innerHTML=title+'<span><i style="width:'+100*vals[i]/Math.max(...vals)+'%"></i></span><b></b>';
+ row.querySelector('b').textContent=fmt(vals[i])+' µs';el('bars').append(row);
+ });
+ el('total').textContent='Combined spread   '+fmt(1000*r.combined_opening_ms)+' µs   ·   '+(+r.mean_phase_trim_feasible?'After phase trim   '+fmt(1000*r.trimmed_opening_ms)+' µs':'Lead trim alone cannot correct this layout.');
+ el('bias').textContent='If all board capacitance is left unaccounted for, the mean board shifts the last firing '+fmt(Math.abs(1000*r.board_bias_ms))+' µs '+(r.board_bias_ms<0?'earlier':'later')+'. This systematic shift is separate from the spread above.';
+ el('sensitivity').textContent='Adding 0.2 pF across Ri10 alone moves firing 230 about '+fmt(Math.abs(200*r.rate_timing_ms_per_pF))+' µs earlier.';
+ el('models').replaceChildren();
+ for (const [k,code] of Object.entries({140:'SBOM493',189:'SBOMAE9',828:'SBOMAJ0'})){
+ if(!deck.includes('OPAx'+k))continue;
+ const a=document.createElement('a');a.href='https://www.ti.com/lit/zip/'+code;a.textContent='OPAx'+k+'.LIB (TI ZIP)';el('models').append(a,'   ')}
+}
+select.addEventListener('change',render);render();
+</script></body></html>

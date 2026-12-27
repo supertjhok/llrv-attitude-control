@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 790" role="img" aria-labelledby="ttl desc">
+<title id="ttl">SKY130 programmable integrator, revision 3B calibration paths</title>
+<desc id="desc">One of 22 static latches, one of eight local clock trees and the positive arm of the DAC, sampling and signed return network. Transmission gates are represented by switches.</desc>
+<defs>
+<style>
+text{font:16px 'Segoe UI',sans-serif;fill:#153653}.title{font-size:25px;font-weight:700}.h{font-weight:700;font-size:19px}.note{font-size:14px}.tag{fill:#007565;font-weight:600}.line{stroke:#153653;stroke-width:2;fill:none;stroke-linejoin:round}.sw{stroke:#007565;stroke-width:2.4;fill:white}.box{fill:#ecf6f5;stroke:#007565;stroke-width:1.5}.dot{fill:#153653}
+</style>
+<g id="inv" class="line"><path d="M0 -16V16L35 0Z"/><circle cx="40" r="5"/></g>
+<g id="tg" class="sw"><circle r="3.5"/><path d="M3 -1L41 -16"/><circle cx="45" r="3.5"/></g>
+<g id="cap" class="line"><path d="M0 0H15M15 -17V17M23 -17V17M23 0H38"/></g>
+<g id="r" class="line"><path d="M0 0h8l4 -7 8 14 8 -14 8 14 5 -7h8"/></g>
+</defs>
+<rect width="1120" height="790" rx="14" fill="#fafcfd"/>
+<text x="40" y="43" class="title">SKY130  /  Revision 3B calibration paths</text>
+<text x="40" y="72">One differential arm shown. Each switch represents a complementary MOS transmission gate.</text>
+<path d="M40 92H1080M40 306H1080M40 508H1080M540 109V286" stroke="#b4c9cc"/>
+<text x="40" y="126" class="h">01   Static latch × 22</text>
+<text x="40" y="193">D</text><path d="M60 187H110M155 187H235M280 187H338M383 187H474M418 187V243H326M281 243H194V187" class="line"/>
+<use href="#tg" x="110" y="187"/><use href="#tg" x="281" y="243"/>
+<use href="#inv" x="235" y="187"/><use href="#inv" x="338" y="187"/>
+<circle cx="194" cy="187" r="4" class="dot"/><circle cx="418" cy="187" r="4" class="dot"/>
+<text x="107" y="157" class="tag">Write</text><text x="287" y="218" class="tag">Hold</text>
+<text x="297" y="170">Q̅</text><text x="483" y="193">Q</text>
+<text x="40" y="277" class="note">10 DAC bits  •  9 count bits  •  3 one-hot polarity controls</text>
+<text x="572" y="126" class="h">02   Local driver × 8</text>
+<text x="573" y="184">φ</text>
+<path d="M595 178H620M665 178H821M702 178V234H728M773 234H821M866 178H890M866 234H890M939 178H1020M939 234H1020" class="line"/>
+<circle cx="702" cy="178" r="4" class="dot"/>
+<use href="#inv" x="620" y="178"/><use href="#inv" x="821" y="178"/><use href="#inv" x="728" y="234"/><use href="#inv" x="821" y="234"/>
+<use href="#r" x="890" y="178"/><use href="#r" x="890" y="234"/>
+<text x="1026" y="184">φ</text><text x="1026" y="240">φ̅</text>
+<text x="572" y="277" class="note">18 Ω + 35 fF per output, plus the driven MOS gates</text>
+<text x="40" y="341" class="h">03   Programmable discharge reference</text>
+<rect x="40" y="384" width="171" height="65" rx="6" class="box"/>
+<text x="56" y="409">CMOS drivers</text><text x="56" y="432">+ 10-bit R–2R</text>
+<path d="M211 416H245M294 416H530M575 416H739M739 376V416H790M620 376H662M707 376H739M828 416H1037M378 416V427M378 476V485H453V465M453 427V416" class="line"/>
+<use href="#r" x="245" y="416"/><use href="#r" transform="translate(378 427) rotate(90)"/>
+<use href="#cap" transform="translate(453 427) rotate(90)"/>
+<use href="#tg" x="530" y="416"/><use href="#tg" x="662" y="376"/><use href="#cap" x="790" y="416"/>
+<circle cx="378" cy="416" r="4" class="dot"/><circle cx="453" cy="416" r="4" class="dot"/><circle cx="739" cy="416" r="4" class="dot"/>
+<text x="232" y="392" class="note">6 series sections</text><text x="392" y="395">backp</text>
+<text x="535" y="390" class="tag">DIS</text><text x="581" y="381">Vin+</text><text x="657" y="348" class="tag">ACQ</text>
+<text x="299" y="458" class="note">Shunt</text><text x="483" y="458" class="note">1 pF</text><text x="459" y="490">VC</text>
+<text x="778" y="382">53.28 fF</text><text x="1042" y="421">botp</text>
+<text x="623" y="470" class="note">The opposite arm uses complemented DAC data.</text>
+<text x="40" y="545" class="h">04   Signed return and switched shunt</text>
+<text x="42" y="599">tapp</text><text x="42" y="651">tapm</text><text x="42" y="703">VC</text>
+<path d="M94 594H152M94 646H152M94 698H152M197 594H258V698H197M197 646H355M393 646H765M803 646H1037M550 646V698H604M649 698H704M742 698H813M550 738H604M649 738H704V698" class="line"/>
+<use href="#tg" x="152" y="594"/><use href="#tg" x="152" y="646"/><use href="#tg" x="152" y="698"/>
+<use href="#tg" x="604" y="698"/><use href="#tg" x="604" y="738"/>
+<use href="#cap" x="355" y="646"/><use href="#cap" x="765" y="646"/><use href="#cap" x="704" y="698"/>
+<circle cx="258" cy="646" r="4" class="dot"/><circle cx="550" cy="646" r="4" class="dot"/><circle cx="704" cy="698" r="4" class="dot"/>
+<text x="127" y="571" class="tag">Straight</text><text x="127" y="623" class="tag">Cross</text><text x="127" y="675" class="tag">Park</text>
+<text x="340" y="615">Pickup</text><text x="520" y="625">midp</text><text x="749" y="615">Inject</text><text x="1042" y="651">botp</text>
+<text x="580" y="674" class="tag">Select</text><text x="518" y="744">VC</text><text x="590" y="762" class="tag">Park</text><text x="820" y="704">VC</text>
+<text x="866" y="700" class="note">9 segments per arm</text><text x="866" y="722" class="note">1, 2, 4, …, 256 units</text>
+<text x="40" y="754" class="note">Pickup, injection and shunt units are 2.5 µm square MIMs.</text>
+</svg>

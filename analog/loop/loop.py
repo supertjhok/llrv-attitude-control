@@ -20,7 +20,7 @@ SCALE = np.array([1., .5, 1., 1/(2*P4)])
 ROOT = HERE/'build'
 
 
-def compile_kernel(tangent=False, delayed=False):
+def compile_kernel(tangent=False, delayed=False, forced=False):
     windows = os.name=='nt'
     ROOT.mkdir(exist_ok=True)
     path = ROOT/('pilot.dll' if windows else 'pilot.so')
@@ -34,6 +34,10 @@ def compile_kernel(tangent=False, delayed=False):
                        check=True, env=env)
     lib = ct.CDLL(str(path))
     run = lib.delayed_loop if delayed else (lib.differentiate_loop if tangent else lib.simulate_loop)
+    if forced:
+        if tangent or delayed:
+            raise ValueError('Forced kernel uses per-step increments only')
+        run = lib.forced_loop
     run.argtypes = 5*[ct.c_int] + 9*[np.ctypeslib.ndpointer(np.float64, flags='C_CONTIGUOUS')]
     run.restype = ct.c_int
     return run

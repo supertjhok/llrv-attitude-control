@@ -1,0 +1,189 @@
+LLRV differential SC bridge / chain
+.param S=500 N=2000 T={1/(S*N)} tr=2n
+.temp 25
+.options threads=1 numdgt=15 plotwinsize=0 method=gear reltol=3e-5 vntol=100n abstol=100f
+Vdd dd 0 5
+Vss ss 0 -5
+.model rst SW(Ron=1 Roff=1e16 Vt=.5)
+Vinit init 0 PWL(0 1 {0.04*T} 1 {0.04*T+tr} 0)
+* Illustrative MOS parameters, no device or process qualification
+.model nn NMOS(level=1 Vto=.8 Kp=110u Gamma=.4 Phi=.7 Lambda=.02 Tox=20n CGSO=0.16n CGDO=0.16n CJ=0.2m CJSW=.2n)
+.model pp PMOS(level=1 Vto=-.8 Kp=52u Gamma=.43 Phi=.7 Lambda=.02 Tox=20n CGSO=0.16n CGDO=0.16n CJ=0.2m CJSW=.2n)
+.include ../../ti/vendor/OPAx828.LIB
+Vcc vp 0 15
+Vee vm 0 -15
+Vtest cmd 0 PWL(0 0 {.055*T} 0 {.07*T} -1.28)
+Vref5 ref5 0 PULSE(-5 5 {0.09*T-tr/2} {tr} {tr} {(0.41)*T-tr} {T})
+Eref5i ref5i 0 ref5 0 -1
+Vin5 in5 0 PULSE(-5 5 {0.1*T-tr/2} {tr} {tr} {(0.412)*T-tr} {T})
+Ein5i in5i 0 in5 0 -1
+Vsum5 sum5 0 PULSE(-5 5 {0.54*T-tr/2} {tr} {tr} {(0.4)*T-tr} {T})
+Esum5i sum5i 0 sum5 0 -1
+Vzero5 zero5 0 PULSE(-5 5 {0.56*T-tr/2} {tr} {tr} {(0.4)*T-tr} {T})
+Ezero5i zero5i 0 zero5 0 -1
+Edrive5a drive5a 0 cmd 0 0.5
+Roffp5a p5a 0 100G
+Roffr5a r5a 0 100G
+* A5a input plate p5a, reference plate r5a, virtual ground n5a
+Mi5an p5a in5 drive5a ss nn L=2u W=12u AD=12p AS=12p PD=26u PS=26u
+Mi5ap p5a in5i drive5a dd pp L=2u W=24u AD=24p AS=24p PD=50u PS=50u
+Mr5an r5a ref5 0 ss nn L=2u W=12u AD=12p AS=12p PD=26u PS=26u
+Mr5ap r5a ref5i 0 dd pp L=2u W=24u AD=24p AS=24p PD=50u PS=50u
+Ms5an n5a sum5 r5a ss nn L=2u W=12u AD=12p AS=12p PD=26u PS=26u
+Ms5ap n5a sum5i r5a dd pp L=2u W=24u AD=24p AS=24p PD=50u PS=50u
+Mz5an p5a zero5 0 ss nn L=2u W=12u AD=12p AS=12p PD=26u PS=26u
+Mz5ap p5a zero5i 0 dd pp L=2u W=24u AD=24p AS=24p PD=50u PS=50u
+Cs5a p5a r5a {10n/N}
+Cp5a p5a 0 0.2p
+Cr5a r5a 0 0.2p
+Vbias5a o5a core5a 0.11876
+Cf5a n5a core5a 4n
+Rl5a n5a core5a 2.5e+12
+Sr5a n5a core5a init 0 rst
+X5a 0 n5a vp vm core5a OPAx828
+Edrive5b drive5b 0 cmd 0 -0.5
+Roffp5b p5b 0 100G
+Roffr5b r5b 0 100G
+* A5b input plate p5b, reference plate r5b, virtual ground n5b
+Mi5bn p5b in5 drive5b ss nn L=2u W=12u AD=12p AS=12p PD=26u PS=26u
+Mi5bp p5b in5i drive5b dd pp L=2u W=24u AD=24p AS=24p PD=50u PS=50u
+Mr5bn r5b ref5 0 ss nn L=2u W=12u AD=12p AS=12p PD=26u PS=26u
+Mr5bp r5b ref5i 0 dd pp L=2u W=24u AD=24p AS=24p PD=50u PS=50u
+Ms5bn n5b sum5 r5b ss nn L=2u W=12u AD=12p AS=12p PD=26u PS=26u
+Ms5bp n5b sum5i r5b dd pp L=2u W=24u AD=24p AS=24p PD=50u PS=50u
+Mz5bn p5b zero5 0 ss nn L=2u W=12u AD=12p AS=12p PD=26u PS=26u
+Mz5bp p5b zero5i 0 dd pp L=2u W=24u AD=24p AS=24p PD=50u PS=50u
+Cs5b p5b r5b {10n/N}
+Cp5b p5b 0 0.2p
+Cr5b r5b 0 0.2p
+Vbias5b o5b core5b -0.11876
+Cf5b n5b core5b 4n
+Rl5b n5b core5b 2.5e+12
+Sr5b n5b core5b init 0 rst
+X5b 0 n5b vp vm core5b OPAx828
+Vref1 ref1 0 PULSE(-5 5 {0.59*T-tr/2} {tr} {tr} {(0.41)*T-tr} {T})
+Eref1i ref1i 0 ref1 0 -1
+Vin1 in1 0 PULSE(-5 5 {0.6*T-tr/2} {tr} {tr} {(0.412)*T-tr} {T})
+Ein1i in1i 0 in1 0 -1
+Vsum1 sum1 0 PULSE(-5 5 {1.04*T-tr/2} {tr} {tr} {(0.4)*T-tr} {T})
+Esum1i sum1i 0 sum1 0 -1
+Vzero1 zero1 0 PULSE(-5 5 {1.06*T-tr/2} {tr} {tr} {(0.4)*T-tr} {T})
+Ezero1i zero1i 0 zero1 0 -1
+Risoa o5a linka 100
+Roffp1a p1a 0 100G
+Roffr1a r1a 0 100G
+* A1a input plate p1a, reference plate r1a, virtual ground n1a
+Mi1an p1a in1 linka ss nn L=2u W=12u AD=12p AS=12p PD=26u PS=26u
+Mi1ap p1a in1i linka dd pp L=2u W=24u AD=24p AS=24p PD=50u PS=50u
+Mr1an r1a ref1 0 ss nn L=2u W=12u AD=12p AS=12p PD=26u PS=26u
+Mr1ap r1a ref1i 0 dd pp L=2u W=24u AD=24p AS=24p PD=50u PS=50u
+Ms1an n1a sum1 r1a ss nn L=2u W=12u AD=12p AS=12p PD=26u PS=26u
+Ms1ap n1a sum1i r1a dd pp L=2u W=24u AD=24p AS=24p PD=50u PS=50u
+Mz1an p1a zero1 0 ss nn L=2u W=12u AD=12p AS=12p PD=26u PS=26u
+Mz1ap p1a zero1i 0 dd pp L=2u W=24u AD=24p AS=24p PD=50u PS=50u
+Cs1a p1a r1a {5.7295779513082n/N}
+Cp1a p1a 0 0.2p
+Cr1a r1a 0 0.2p
+Vbias1a o1a core1a 1.12441363013
+Cf1a n1a core1a 10n
+Rl1a n1a core1a 1e+12
+Sr1a n1a core1a init 0 rst
+X1a 0 n1a vp vm core1a OPAx828
+Risob o5b linkb 100
+Roffp1b p1b 0 100G
+Roffr1b r1b 0 100G
+* A1b input plate p1b, reference plate r1b, virtual ground n1b
+Mi1bn p1b in1 linkb ss nn L=2u W=12u AD=12p AS=12p PD=26u PS=26u
+Mi1bp p1b in1i linkb dd pp L=2u W=24u AD=24p AS=24p PD=50u PS=50u
+Mr1bn r1b ref1 0 ss nn L=2u W=12u AD=12p AS=12p PD=26u PS=26u
+Mr1bp r1b ref1i 0 dd pp L=2u W=24u AD=24p AS=24p PD=50u PS=50u
+Ms1bn n1b sum1 r1b ss nn L=2u W=12u AD=12p AS=12p PD=26u PS=26u
+Ms1bp n1b sum1i r1b dd pp L=2u W=24u AD=24p AS=24p PD=50u PS=50u
+Mz1bn p1b zero1 0 ss nn L=2u W=12u AD=12p AS=12p PD=26u PS=26u
+Mz1bp p1b zero1i 0 dd pp L=2u W=24u AD=24p AS=24p PD=50u PS=50u
+Cs1b p1b r1b {5.7295779513082n/N}
+Cp1b p1b 0 0.2p
+Cr1b r1b 0 0.2p
+Vbias1b o1b core1b -1.12441363013
+Cf1b n1b core1b 10n
+Rl1b n1b core1b 1e+12
+Sr1b n1b core1b init 0 rst
+X1b 0 n1b vp vm core1b OPAx828
+Eq q 0 o5a o5b .25
+Ey y 0 o1a o1b {pi/7.2}
+Bqcm qcm 0 V=(V(o5a)+V(o5b))/2
+Bycm ycm 0 V=(V(o1a)+V(o1b))/2
+Ethr u 0 cmd 0 .625
+Vgetq getq 0 PULSE(-5 5 {0.901*T-tr/2} {tr} {tr} {(0.1095)*T-tr} {T})
+Egetqi getqi 0 getq 0 -1
+Estateqa stateqa 0 q 0 1
+Edotqa dotqa 0 u 0 -1
+Mgetqan hqa getq stateqa ss nn L=2u W=192u AD=192p AS=192p PD=386u PS=386u
+Mgetqap hqa getqi stateqa dd pp L=2u W=384u AD=384p AS=384p PD=770u PS=770u
+Mcompqan hqa getqi hqa ss nn L=2u W=96u AD=96p AS=96p PD=194u PS=194u
+Mcompqap hqa getq hqa dd pp L=2u W=192u AD=192p AS=192p PD=386u PS=386u
+Chqa hqa 0 220p
+Rinqa dotqa fqa 2k
+Rfbqa pumpqa fqa 2k
+Rsourceqa pumpqa hqa {1/(220p*S*1.048)}
+Rsinkqa hqa 0 {1/(220p*S*1.048)}
+Xpumpqa hqa fqa vp vm pumpqa OPAx828
+Estateqb stateqb 0 q 0 -1
+Edotqb dotqb 0 u 0 1
+Mgetqbn hqb getq stateqb ss nn L=2u W=192u AD=192p AS=192p PD=386u PS=386u
+Mgetqbp hqb getqi stateqb dd pp L=2u W=384u AD=384p AS=384p PD=770u PS=770u
+Mcompqbn hqb getqi hqb ss nn L=2u W=96u AD=96p AS=96p PD=194u PS=194u
+Mcompqbp hqb getq hqb dd pp L=2u W=192u AD=192p AS=192p PD=386u PS=386u
+Chqb hqb 0 220p
+Rinqb dotqb fqb 2k
+Rfbqb pumpqb fqb 2k
+Rsourceqb pumpqb hqb {1/(220p*S*1.048)}
+Rsinkqb hqb 0 {1/(220p*S*1.048)}
+Xpumpqb hqb fqb vp vm pumpqb OPAx828
+Ereadq directq 0 hqa hqb .5
+Eleadq leadq directq u 0 3e-05
+Rlpq leadq lpq 1k
+Clpq lpq 0 30p
+Ebufq bufq 0 lpq 0 1
+Rlp2q bufq rate 1k
+Clp2q rate 0 30p
+Vgety gety 0 PULSE(-5 5 {1.401*T-tr/2} {tr} {tr} {(0.1095)*T-tr} {T})
+Egetyi getyi 0 gety 0 -1
+Estateya stateya 0 y 0 1
+Edotya dotya 0 q 0 -1
+Mgetyan hya gety stateya ss nn L=2u W=192u AD=192p AS=192p PD=386u PS=386u
+Mgetyap hya getyi stateya dd pp L=2u W=384u AD=384p AS=384p PD=770u PS=770u
+Mcompyan hya getyi hya ss nn L=2u W=96u AD=96p AS=96p PD=194u PS=194u
+Mcompyap hya gety hya dd pp L=2u W=192u AD=192p AS=192p PD=386u PS=386u
+Chya hya 0 220p
+Rinya dotya fya 2k
+Rfbya pumpya fya 2k
+Rsourceya pumpya hya {1/(220p*S*1.048)}
+Rsinkya hya 0 {1/(220p*S*1.048)}
+Xpumpya hya fya vp vm pumpya OPAx828
+Estateyb stateyb 0 y 0 -1
+Edotyb dotyb 0 q 0 1
+Mgetybn hyb gety stateyb ss nn L=2u W=192u AD=192p AS=192p PD=386u PS=386u
+Mgetybp hyb getyi stateyb dd pp L=2u W=384u AD=384p AS=384p PD=770u PS=770u
+Mcompybn hyb getyi hyb ss nn L=2u W=96u AD=96p AS=96p PD=194u PS=194u
+Mcompybp hyb gety hyb dd pp L=2u W=192u AD=192p AS=192p PD=386u PS=386u
+Chyb hyb 0 220p
+Rinyb dotyb fyb 2k
+Rfbyb pumpyb fyb 2k
+Rsourceyb pumpyb hyb {1/(220p*S*1.048)}
+Rsinkyb hyb 0 {1/(220p*S*1.048)}
+Xpumpyb hyb fyb vp vm pumpyb OPAx828
+Eready directy 0 hya hyb .5
+Eleady leady directy q 0 3e-05
+Rlpy leady lpy 1k
+Clpy lpy 0 30p
+Ebufy bufy 0 lpy 0 1
+Rlp2y bufy attitude 1k
+Clp2y attitude 0 30p
+Sresethqa hqa 0 init 0 rst
+Sresethqb hqb 0 init 0 rst
+Sresethya hya 0 init 0 rst
+Sresethyb hyb 0 init 0 rst
+.save V(q) V(y) V(qcm) V(ycm) V(ref5) V(in5) V(sum5) V(zero5) V(p5a) V(r5a) V(n5a) V(ref1) V(in1) V(sum1) V(zero1) V(p1a) V(r1a) V(n1a) V(rate) V(hqa) V(hqb) V(pumpqa) V(getq) V(directq) V(attitude) V(hya) V(hyb) V(pumpya) V(gety) V(directy)
+.tran 0 {7.48*T} 0 {T/48}
+.end

@@ -1,6 +1,6 @@
 # LLRV pitch under feedback
 
-**Follow-up studies** · [Delay mechanisms and optimized designs](OPTIMIZATION.md) · [Adaptive time-step checks](MESH.md) · [TI macromodels and revised phase compensation](ti/README.md)
+**Follow-up studies** · [Delay mechanisms and optimized designs](OPTIMIZATION.md) · [Adaptive time-step checks](MESH.md) · [TI macromodels and revised phase compensation](ti/README.md) · [Switched-capacitor integrators and ramp readout](sc/README.md)
 
 The results below describe the original uncompensated sweep. The follow-up adds two capacitors, independent stage selection, tolerance screening and matched LTspice step-size tests.
 
